@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StreamBox</title>
+<style>
+:root{--bg:#0b0d12;--card:#161a23;--card2:#1f2430;--tx:#f1f3f7;--mu:#98a0b3;--ac:#e50914;--ac2:#ff4d58;--ok:#2ecc71;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--card2);border:1px solid #2c3342;border-radius:8px;padding:10px 12px;width:100%}
+button{background:var(--ac);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
+button:hover{background:var(--ac2)}button.g{background:var(--card2)}button.g:hover{background:#2a3040}button.sm{padding:5px 10px;font-size:13px}
+nav{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#0b0d12ee;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;flex-wrap:wrap;border-bottom:1px solid #1d2230}
+.logo{font-weight:800;font-size:22px;color:var(--ac);letter-spacing:1px;margin-right:8px}
+nav a{color:var(--mu);cursor:pointer;font-weight:600}nav a.on,nav a:hover{color:var(--tx)}nav .sp{flex:1}
+main{padding:20px;max-width:1300px;margin:auto}
+.auth{max-width:380px;margin:8vh auto;background:var(--card);padding:28px;border-radius:14px;display:grid;gap:12px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}
+.hero{border-radius:16px;padding:40px 28px;margin-bottom:22px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background-size:cover;background-position:center}
+.hero h1{margin:0;font-size:clamp(26px,5vw,44px)}.hero p{margin:0;max-width:560px;color:#dfe3ec}
+h2{margin:22px 0 10px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.mv{background:var(--card);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .15s}.mv:hover{transform:scale(1.04)}
+.po{aspect-ratio:2/3;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:10px;font-weight:700;font-size:15px}
+.mv .m{padding:8px 10px;font-size:13px;color:var(--mu)}
+.modal{position:fixed;inset:0;background:#000c;z-index:10;overflow:auto;padding:20px}
+.box{max-width:980px;margin:auto;background:var(--card);border-radius:14px;padding:18px;display:grid;gap:12px}
+video{width:100%;max-height:68vh;background:#000;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input{flex:1;min-width:120px}
+.list{display:grid;gap:6px;max-height:300px;overflow:auto}
+.msg{background:var(--card2);border-radius:8px;padding:7px 10px;font-size:14px;word-break:break-word}.msg b{color:var(--ac2);margin-right:6px}.msg i{color:var(--mu);font-size:11px;font-style:normal;margin-left:6px}
+.st{display:flex;gap:4px;flex-wrap:wrap}.st button{background:var(--card2);padding:3px 8px;font-size:18px}
+.room{display:grid;grid-template-columns:1fr 340px;gap:16px}@media(max-width:860px){.room{grid-template-columns:1fr}}
+.pan{background:var(--card);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.code{font-size:26px;letter-spacing:4px;font-weight:800;color:var(--ac2)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
+.banner{background:#243b2b;border:1px solid #2f6b44;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tbl{display:grid;gap:6px}.tr{display:flex;gap:10px;align-items:center;background:var(--card);padding:8px 12px;border-radius:8px;flex-wrap:wrap}.tr span{flex:1;min-width:120px}
+.f{display:grid;gap:8px;background:var(--card);padding:16px;border-radius:12px;margin-bottom:14px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mu{color:var(--mu);font-size:13px}
+.pl{position:relative;background:#000;border-radius:10px;overflow:hidden;outline:none}.pl video{width:100%;max-height:68vh;display:block;border-radius:0;cursor:pointer}
+.big{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:50%;font-size:32px;padding:0;opacity:.92}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:#0b0d12}.sk{flex:1 1 100%;padding:0;accent-color:var(--ac)}.bar select{width:auto;padding:4px 6px}.bar input[type=range]{padding:0;accent-color:var(--ac)}.err{color:#ff8a8a;font-size:14px;min-height:18px}
+</style></head><body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+function h(t,a,...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a||{})){if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(x==='class')e.className=v;else e.setAttribute(x,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));return e}
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const STK=['😂','❤️','🔥','👏','😮','😢','🍿','👍'];
+const mem={};const ls={get:k=>{try{return localStorage.getItem(k)}catch{return mem[k]||null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{mem[k]=v}},del:k=>{try{localStorage.removeItem(k)}catch{delete mem[k]}}};
+/* ---------- database layer: shared db when available, otherwise this browser only ---------- */
+let DB=null,ASSETS=null;const subs={};
+const LM=n=>JSON.parse(ls.get('sv:'+n)||'{}');
+const LP=(n,m)=>{ls.set('sv:'+n,JSON.stringify(m));(subs[n]||[]).forEach(f=>f())};
+const store={
+ watch(n,cb,flt){
+  if(DB){let q=DB.collection(n);if(flt)q=q.where(flt[0],'==',flt[1]);return q.onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),e=>console.warn(e))}
+  const f=()=>cb(Object.entries(LM(n)).map(([id,v])=>({id,...v})).filter(x=>!flt||x[flt[0]]===flt[1]));
+  (subs[n]=subs[n]||[]).push(f);f();return()=>{subs[n]=subs[n].filter(x=>x!==f)}},
+ async one(n,id){if(DB){const s=await DB.doc(n+'/'+id).get();return s.exists?{id,...s.data()}:null}const v=LM(n)[id];return v?{id,...v}:null},
+ async set(n,id,d){if(DB)return DB.doc(n+'/'+id).set(d);const m=LM(n);m[id]=d;LP(n,m)},
+ async upd(n,id,d){if(DB)return DB.doc(n+'/'+id).update(d);const m=LM(n);m[id]={...(m[id]||{}),...d};LP(n,m)},
+ async del(n,id){if(DB)return DB.doc(n+'/'+id).delete();const m=LM(n);delete m[id];LP(n,m)},
+ add(n,d){return this.set(n,uid(),d)}};
+addEventListener('storage',()=>Object.values(subs).flat().forEach(f=>f()));
+const sha=async(s)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sb:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+/* ---------- state ---------- */
+let me=null,USERS=[],MOVIES=[],stops=[],view='home',cur=null,invites=[];
+const isAdmin=()=>me&&me.role==='admin';
+const bg=t=>{let x=0;for(const c of String(t))x=(x*31+c.charCodeAt(0))%360;return `linear-gradient(145deg,hsl(${x} 60% 32%),hsl(${(x+50)%360} 55% 14%))`};
+const posterStyle=m=>m.poster?`background-image:url(${m.poster})`:`background-image:${bg(m.title)}`;
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+function go(v,a){stops.forEach(f=>f());stops=[];view=v;cur=a;draw()}
+/* ---------- boot ---------- */
+async function boot(){
+ try{DB=await window.claude?.use('db')}catch{}
+ try{ASSETS=await window.claude?.use('assets')}catch{}
+ try{if(!(await store.one('users','admin')))await store.set('users','admin',{name:'admin',pw:await sha('admin'+'admin@123'),role:'admin',ts:Date.now()})}catch(e){console.warn('default admin not created',e)}
+ store.watch('users',u=>{USERS=u;if(me){const m=u.find(x=>x.id===me.id);if(m&&m.role!==me.role){me.role=m.role;if(view!=='room')draw()}}});
+ store.watch('movies',m=>{MOVIES=m.sort((a,b)=>b.ts-a.ts);if(['home','admin'].includes(view)&&!$('.modal')&&!document.activeElement?.closest('form,.f'))draw()});
+ const s=ls.get('sv:me');if(s){const u=await store.one('users',s);if(u)me={id:u.id,name:u.name,role:u.role}}
+ if(me)startInvites();draw()}
+function startInvites(){store.watch('invites',i=>{const n=i.filter(x=>x.to===me.id).length;const was=invites.length;invites=i.filter(x=>x.to===me.id);if(n!==was&&view!=='room'&&view!=='login')draw()})}
+/* ---------- views ---------- */
+function draw(){
+ const app=$('#app');app.replaceChildren();
+ if(!me)return app.append(loginView());
+ app.append(h('nav',{},h('span',{class:'logo'},'STREAMBOX'),
+  h('a',{class:view==='home'?'on':'',onclick:()=>go('home')},'Home'),
+  h('a',{class:view==='rooms'?'on':'',onclick:()=>go('rooms')},'Watch together'),
+  isAdmin()&&h('a',{class:view==='admin'?'on':'',onclick:()=>go('admin')},'Admin'),
+  h('span',{class:'sp'}),h('span',{class:'mu'},me.name+(isAdmin()?' (admin)':'')),
+  h('button',{class:'g sm',onclick:()=>{ls.del('sv:me');me=null;stops.forEach(f=>f());stops=[];invites=[];draw()}},'Sign out')));
+ const main=h('main');app.append(main);
+ if(!DB)main.append(h('div',{class:'banner'},'Local mode: data stays in this browser only. Open the published link to share with others.'));
+ if(invites.length&&view!=='room')invites.forEach(i=>main.append(h('div',{class:'banner'},h('span',{},`${i.fromName} invited you to room ${i.room}`),h('button',{class:'sm',onclick:()=>{store.del('invites',i.id);joinRoom(i.room)}},'Join'),h('button',{class:'g sm',onclick:()=>store.del('invites',i.id)},'Dismiss'))));
+ ({home:homeView,rooms:roomsView,admin:adminView,room:roomView}[view]||homeView)(main)}
+function loginView(){
+ let mode='in';const err=h('div',{class:'err'});
+ const u=h('input',{placeholder:'Username',autocomplete:'username'}),p=h('input',{type:'password',placeholder:'Password',autocomplete:'current-password'});
+ const btn=h('button',{},'Sign in');const t1=h('button',{class:'g'},'Sign in'),t2=h('button',{class:'g'},'Create account');
+ t1.onclick=()=>{mode='in';btn.textContent='Sign in'};t2.onclick=()=>{mode='up';btn.textContent='Create account'};
+ btn.onclick=async()=>{
+  const id=slug(u.value),name=u.value.trim();err.textContent='';
+  if(id.length<3||p.value.length<4)return err.textContent='Username 3+ letters/numbers, password 4+ characters.';
+  try{const ex=await store.one('users',id),hp=await sha(id+p.value);
+   if(mode==='in'){if(!ex||ex.pw!==hp)return err.textContent='Wrong username or password.';me={id,name:ex.name,role:ex.role}}
+   else{if(ex)return err.textContent='Username already taken.';
+    const first=!(await firstUserExists());const role=first?'admin':'user';
+    await store.set('users',id,{name,pw:hp,role,ts:Date.now()});me={id,name,role}}
+   ls.set('sv:me',id);startInvites();go('home')}catch(e){err.textContent='Database error: '+(e.message||e.code)}};
+ return h('div',{class:'auth'},h('div',{class:'logo',style:'text-align:center;font-size:30px'},'STREAMBOX'),h('div',{class:'tabs'},t1,t2),u,p,err,btn,h('div',{class:'mu'},'New accounts are regular users. An admin can promote them later.'))}
+async function firstUserExists(){if(DB)return !(await DB.collection('users').limit(1).get()).empty;return Object.keys(LM('users')).length>0}
+function card(m){return h('div',{class:'mv',onclick:()=>openMovie(m)},h('div',{class:'po',style:posterStyle(m)},m.poster?'':m.title),h('div',{class:'m'},(m.genre||'Movie')+(m.year?' · '+m.year:'')),h('div',{class:'row',style:'padding:0 10px 10px'},h('button',{class:'sm'},'▶ Play'),h('button',{class:'g sm',onclick:e=>{e.stopPropagation();createRoom(m.id)}},'Watch together')))}
+function homeView(main){
+ const q=h('input',{placeholder:'Search movies…',style:'max-width:320px'});const box=h('div');
+ const f=MOVIES[0];
+ if(f)main.append(h('div',{class:'hero',style:(f.poster?`background-image:linear-gradient(90deg,#0b0d12e6,#0b0d1255),url(${f.poster})`:`background-image:${bg(f.title)}`)},h('h1',{},f.title),h('p',{},f.desc||''),h('div',{class:'row'},h('button',{onclick:()=>openMovie(f)},'▶ Play'),h('button',{class:'g',onclick:()=>createRoom(f.id)},'Watch together'))));
+ else main.append(h('h2',{},isAdmin()?'No movies yet. Open the Admin page to add the first one.':'No movies yet. The admin will add some soon.'));
+ main.append(q,box);
+ const render=()=>{box.replaceChildren();const t=q.value.toLowerCase();const ms=MOVIES.filter(m=>(m.title+' '+(m.genre||'')).toLowerCase().includes(t));
+  const g={};ms.forEach(m=>(g[m.genre||'Movies']=g[m.genre||'Movies']||[]).push(m));
+  Object.entries(g).forEach(([k,v])=>box.append(h('h2',{},k),h('div',{class:'grid'},v.map(card))))};
+ q.oninput=render;render()}
+function player(src){
+ const v=h('video',{playsinline:true,preload:'metadata'});if(src)v.src=src;
+ const B=(t,c)=>h('button',{class:'g sm',type:'button',onclick:c},t);
+ const fmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+ const toggle=()=>{if(v.paused)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});else v.pause()};
+ const big=h('button',{class:'big',type:'button',onclick:toggle},'▶'),pp=B('▶',toggle);
+ const seek=h('input',{type:'range',min:'0',max:'1000',value:'0',class:'sk'}),tm=h('span',{class:'mu'},'0:00 / 0:00');
+ const mu=B('🔊',()=>{v.muted=!v.muted}),vol=h('input',{type:'range',min:'0',max:'1',step:'0.05',value:'1',style:'width:80px'});
+ const sp=h('select',{},[0.5,1,1.25,1.5,2].map(x=>h('option',{value:x},x+'x')));sp.value='1';
+ const msg=h('div',{class:'err',style:'padding:0 10px'});
+ const wrap=h('div',{class:'pl',tabindex:'0'},v,big,h('div',{class:'bar'},seek,pp,B('⏪ 10',()=>{v.currentTime=Math.max(0,v.currentTime-10)}),B('10 ⏩',()=>{v.currentTime=v.currentTime+10}),tm,h('span',{style:'flex:1'}),mu,vol,sp,B('⛶',()=>{document.fullscreenElement?document.exitFullscreen():wrap.requestFullscreen?.()})),msg);
+ const upd=()=>{tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration);if(v.duration)seek.value=Math.round(v.currentTime/v.duration*1000)};
+ v.addEventListener('click',toggle);
+ v.addEventListener('play',()=>{pp.textContent='⏸';big.style.display='none'});
+ v.addEventListener('pause',()=>{pp.textContent='▶';big.style.display=''});
+ v.addEventListener('timeupdate',upd);v.addEventListener('loadedmetadata',upd);
+ v.addEventListener('volumechange',()=>{mu.textContent=v.muted||v.volume===0?'🔇':'🔊'});
+ v.addEventListener('error',()=>{if(v.getAttribute('src'))msg.textContent='This video could not be played (error '+(v.error?.code||'?')+'). Re-upload it as an MP4 (H.264 + AAC) or WebM file.'});
+ v.addEventListener('loadstart',()=>{msg.textContent=''});
+ seek.addEventListener('change',()=>{if(v.duration)v.currentTime=seek.value/1000*v.duration});
+ vol.addEventListener('input',()=>{v.muted=false;v.volume=+vol.value});
+ sp.addEventListener('change',()=>{v.playbackRate=+sp.value});
+ wrap.addEventListener('keydown',e=>{if(e.target!==wrap)return;if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowRight')v.currentTime+=10;else if(e.key==='ArrowLeft')v.currentTime-=10});
+ return{el:wrap,v}}
+function stickers(input){return h('div',{class:'st'},STK.map(s=>h('button',{type:'button',onclick:()=>{input.value+=s;input.focus()}},s)))}
+function feed(el,items,mk){el.replaceChildren(...items.map(mk));el.scrollTop=el.scrollHeight}
+const msgEl=x=>h('div',{class:'msg'},h('b',{},x.name),x.text,h('i',{},ago(x.ts)));
+function openMovie(m){
+ const unsubs=[];const close=()=>{unsubs.forEach(f=>f());md.remove()};
+ const list=h('div',{class:'list'}),inp=h('input',{placeholder:'Write a comment…'});
+ const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';store.add('comments',{movieId:m.id,name:me.name,text:t,ts:Date.now()})};
+ inp.onkeydown=e=>{if(e.key==='Enter')send()};
+ unsubs.push(store.watch('comments',c=>feed(list,c.sort((a,b)=>a.ts-b.ts),msgEl),['movieId',m.id]));
+ const md=h('div',{class:'modal'},h('div',{class:'box'},
+  h('div',{class:'row'},h('h2',{style:'margin:0;flex:1'},m.title),h('button',{class:'g sm',onclick:close},'Close')),
+  m.video?player(m.video).el:h('div',{class:'mu'},'No video file attached to this movie.'),
+  h('div',{class:'mu'},(m.genre||'')+(m.year?' · '+m.year:'')+' — '+(m.desc||'')),
+  h('div',{class:'row'},h('button',{onclick:()=>{const p=md.querySelector('video');if(p){p.muted=false;p.play().catch(()=>{})}}},'▶ Play'),h('button',{class:'g',onclick:()=>{close();createRoom(m.id)}},'Watch together in a room')),
+  h('h2',{style:'margin:6px 0'},'Comments'),list,stickers(inp),h('div',{class:'row'},inp,h('button',{onclick:send},'Send'))));
+ document.body.append(md);const pv=md.querySelector('video');if(pv)pv.play().catch(()=>{pv.muted=true;pv.play().catch(()=>{})})}
+/* ---------- rooms ---------- */
+function roomsView(main){
+ const code=h('input',{placeholder:'Room code',style:'text-transform:uppercase;max-width:200px'}),sel=h('select',{style:'max-width:260px'},h('option',{value:''},'Pick a movie (optional)'),MOVIES.map(m=>h('option',{value:m.id},m.title)));
+ main.append(h('h2',{},'Create a room'),h('div',{class:'row'},sel,h('button',{onclick:()=>createRoom(sel.value)},'Create room')),
+  h('h2',{},'Join with a code'),h('div',{class:'row'},code,h('button',{onclick:()=>code.value.trim()&&joinRoom(code.value.trim().toUpperCase())},'Join')),
+  h('p',{class:'mu'},'Everyone in a room sees the same movie in sync, can chat, and send stickers.'))}
+async function createRoom(movieId){
+ const c=Math.random().toString(36).slice(2,7).toUpperCase();
+ await store.set('rooms',c,{code:c,host:me.name,movieId:movieId||'',playing:false,time:0,at:Date.now(),by:me.name});joinRoom(c)}
+async function joinRoom(c){const r=await store.one('rooms',c);if(!r)return alert('Room not found.');go('room',c)}
+function roomView(main){
+ const c=cur;let room=null,applying=false,lastMovie=null;
+ const pl=player(''),v=pl.v,note=h('span',{class:'mu'},'Play, pause or seek and everyone follows.'),title=h('h2',{style:'margin:0'},'Room '+c);v.addEventListener('error',()=>{if(v.getAttribute('src'))note.textContent='This movie could not be loaded. Ask the admin to upload it again as MP4 or WebM.'});
+ const sel=h('select',{},h('option',{value:''},'Choose movie…'),MOVIES.map(m=>h('option',{value:m.id},m.title)));
+ sel.onchange=()=>store.upd('rooms',c,{movieId:sel.value,playing:false,time:0,at:Date.now(),by:me.name});
+ const push=()=>{if(applying||!room)return;store.upd('rooms',c,{playing:!v.paused,time:v.currentTime,at:Date.now(),by:me.name})};
+ ['play','pause','seeked'].forEach(e=>v.addEventListener(e,push));
+ const peers=h('div',{class:'list'}),chat=h('div',{class:'list',style:'max-height:320px'}),inp=h('input',{placeholder:'Message…'});
+ const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';store.add('chat',{room:c,name:me.name,text:t,ts:Date.now()})};
+ inp.onkeydown=e=>{if(e.key==='Enter')send()};
+ const beat=()=>store.set('presence',c+'_'+me.id,{room:c,name:me.name,ts:Date.now()});beat();const hb=setInterval(beat,10000);stops.push(()=>{clearInterval(hb);store.del('presence',c+'_'+me.id)});
+ stops.push(store.watch('presence',p=>peers.replaceChildren(...p.filter(x=>Date.now()-x.ts<30000).map(x=>h('div',{class:'msg'},h('span',{class:'dot'}),x.name))),['room',c]));
+ stops.push(store.watch('chat',m=>feed(chat,m.sort((a,b)=>a.ts-b.ts),msgEl),['room',c]));
+ stops.push(store.watch('rooms',rs=>{const r=rs.find(x=>x.id===c);if(!r)return;room=r;
+  if(r.movieId!==lastMovie){lastMovie=r.movieId;const m=MOVIES.find(x=>x.id===r.movieId);sel.value=r.movieId;applying=true;v.src=m?.video||'';v.removeAttribute(m?.video?'':'src');title.textContent=(m?m.title:'No movie selected')+' · Room '+c;setTimeout(()=>applying=false,600)}
+  if(r.by!==me.name&&v.src){applying=true;const t=r.playing?r.time+(Date.now()-r.at)/1000:r.time;if(Math.abs(v.currentTime-t)>1.5)v.currentTime=t;r.playing?v.play().catch(()=>{note.textContent='Press play to join the synced movie.'}):v.pause();setTimeout(()=>applying=false,700)}},['code',c]));
+ const invSel=h('select',{},h('option',{value:''},'Invite a user…'),USERS.filter(u=>u.id!==me.id).map(u=>h('option',{value:u.id},u.name)));
+ const inv=h('button',{class:'sm',onclick:()=>{if(!invSel.value)return;store.add('invites',{to:invSel.value,room:c,fromName:me.name,ts:Date.now()});invSel.value=''}},'Invite');
+ main.append(h('div',{class:'room'},
+  h('div',{class:'pan'},title,pl.el,h('div',{class:'row'},sel,h('button',{class:'sm',onclick:()=>{v.play().catch(()=>{})}},'▶ Play'),note)),
+  h('div',{class:'pan'},h('div',{class:'mu'},'Share this room code'),h('div',{class:'code'},c),h('div',{class:'row'},invSel,inv),
+   h('div',{class:'mu'},'In the room'),peers,h('div',{class:'mu'},'Chat'),chat,stickers(inp),h('div',{class:'row'},inp,h('button',{onclick:send},'Send')),
+   h('button',{class:'g',onclick:()=>go('rooms')},'Leave room'))))}
+/* ---------- admin ---------- */
+function adminView(main){
+ if(!isAdmin())return main.append(h('h2',{},'Admins only.'));
+ const f={};const st=h('div',{class:'mu'}),pvw=h('div');
+ const fld=(k,ph,t)=>f[k]=h('input',{placeholder:ph,type:t||'text'});
+ const up=async(file,key)=>{if(!file)return;if(!ASSETS)return st.textContent='File upload is not available here. Paste a URL instead.';st.textContent='Uploading '+file.name+'…';try{const r=await ASSETS.upload(file);f[key].value=r.url;st.textContent='Uploaded.';if(key==='video')pvw.replaceChildren(h('div',{class:'mu'},'Preview – press play to check it works:'),h('video',{src:r.url,controls:true,playsinline:true,style:'max-height:220px',onerror:()=>pvw.replaceChildren(h('div',{class:'err'},'This file cannot play in the browser. Convert it to MP4 (H.264 + AAC) and upload again.'))}))}catch(e){st.textContent='Upload failed: '+(e.message||e.code)}};
+ const vf=h('input',{type:'file',accept:'video/*',onchange:e=>up(e.target.files[0],'video')}),pf=h('input',{type:'file',accept:'image/*',onchange:e=>up(e.target.files[0],'poster')});
+ const desc=h('textarea',{placeholder:'Description',rows:'2'});
+ const add=h('button',{onclick:async()=>{if(!f.title.value.trim())return st.textContent='Title is required.';
+  try{await store.add('movies',{title:f.title.value.trim(),desc:desc.value,genre:f.genre.value.trim(),year:f.year.value,video:f.video.value.trim(),poster:f.poster.value.trim(),by:me.name,ts:Date.now()});st.textContent='Movie added.';[f.title,f.genre,f.year,f.video,f.poster,desc].forEach(x=>x.value='')}catch(e){st.textContent='Could not save: '+(e.message||e.code)+' (only the artifact owner or editors can add movies)'}}},'+ Add movie');
+ main.append(h('h2',{},'Add movie'),h('div',{class:'f'},fld('title','Title'),h('div',{class:'f2'},fld('genre','Genre (Action, Drama…)'),fld('year','Year','number')),desc,
+  h('div',{class:'f2'},h('div',{},h('div',{class:'mu'},'Video file'),vf),h('div',{},h('div',{class:'mu'},'Poster image'),pf)),h('div',{class:'f2'},fld('video','…or video URL (.mp4)'),fld('poster','…or poster URL')),add,st,pvw));
+ const ml=h('div',{class:'tbl'});main.append(h('h2',{},'Movies'),ml);
+ const drawMovies=()=>ml.replaceChildren(...MOVIES.map(m=>h('div',{class:'tr'},h('span',{},m.title),h('span',{class:'mu'},m.genre||''),h('button',{class:'g sm',onclick:()=>confirm('Delete '+m.title+'?')&&store.del('movies',m.id)},'Delete'))));drawMovies();stops.push(store.watch('movies',drawMovies));
+ const nu=h('input',{placeholder:'New username'}),np=h('input',{placeholder:'Password',type:'password'}),nr=h('select',{},h('option',{value:'user'},'User'),h('option',{value:'admin'},'Admin')),ns=h('span',{class:'mu'});
+ const ul=h('div',{class:'tbl'});
+ const mk=async role=>{const id=slug(nu.value);if(id.length<3||np.value.length<4)return ns.textContent='Username 3+ and password 4+ characters.';try{if(await store.one('users',id))return ns.textContent='Username taken.';await store.set('users',id,{name:nu.value.trim(),pw:await sha(id+np.value),role,ts:Date.now()});nu.value=np.value='';ns.textContent=(role==='admin'?'Admin':'User')+' added.';drawUsers()}catch(e){ns.textContent='Could not save: '+(e.message||e.code)}};
+ main.append(h('h2',{},'Users and new accounts'),h('div',{class:'f'},h('div',{class:'f2'},nu,np),h('div',{class:'row'},nr,h('button',{onclick:()=>mk(nr.value)},'+ Add user'),h('button',{class:'g',onclick:()=>mk('admin')},'+ Add admin'),ns)),ul);
+ function drawUsers(){ul.replaceChildren(...[...USERS].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(u=>h('div',{class:'tr'},h('span',{},u.name,Date.now()-u.ts<864e5?h('b',{style:'color:var(--ok);margin-left:8px;font-size:12px'},'NEW'):null),h('span',{class:'mu'},u.role+' · joined '+new Date(u.ts).toLocaleDateString()),u.id!==me.id&&h('button',{class:'g sm',onclick:()=>store.upd('users',u.id,{role:u.role==='admin'?'user':'admin'})},u.role==='admin'?'Make user':'Make admin'),u.id!==me.id&&h('button',{class:'g sm',onclick:()=>confirm('Remove '+u.name+'?')&&store.del('users',u.id)},'Remove'))))}
+ drawUsers();stops.push(store.watch('users',()=>drawUsers()))}
+boot();
+</script></body></html>
